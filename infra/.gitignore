@@ -1,0 +1,15 @@
+# Terraform が作るファイル（Git に入れない）
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# 自宅の IP アドレスなどを書くファイル
+*.tfvars
+!*.tfvars.example
+
+# plan の結果を保存したファイル
+*.tfplan
+
+# .terraform.lock.hcl（provider の版の記録）は、Git に入れる

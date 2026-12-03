@@ -37,6 +37,7 @@ PC、タブレット、スマートフォンのブラウザで、自分のタス
 | [screen-design.md](screen-design.md) | 画面の構成、画面の流れ、寸法と色、入力チェック、ドラッグの手順 |
 | [database-design.md](database-design.md) | ER図、テーブル定義、初期データ、接続先 |
 | [tech-stack.md](tech-stack.md) | 使う技術とバージョン |
+| [infrastructure.md](infrastructure.md) | AWS の構成図、設計方針、アクセス制限、作り方と消し方 |
 
 ## 7. データの流れ
 
@@ -108,6 +109,14 @@ flowchart TD
 - 各技術のバージョンは [tech-stack.md](tech-stack.md) にまとめ、バージョンを上げたときは一緒に直す。
 - コードの書き方は、Lint で自動でチェックする。画面は Oxlint（`npm run lint`）、API は Checkstyle とコンパイラの警告（`gradlew.bat check`）で、指摘が0件の状態を保つ。
 
+### 実行環境（AWS）
+
+- 開発は PC で行い、データベースは Docker の PostgreSQL を使う。
+- AWS では、EC2 1台と RDS for PostgreSQL 1台で動かす。EC2 の Nginx が画面のファイルを配り、`/api` を同じ EC2 の Spring Boot へ渡す。
+- AWS のリソースは Terraform（`infra/`）で作り、学習で使うときだけ作って、使い終わったら消す。
+- EC2 に入れるのは、自宅の IP アドレスからの HTTP（80番）と SSH（22番）だけとする。RDS はインターネットから見えず、EC2 からだけ接続する。
+- 構成、設計方針、アクセス制限は [infrastructure.md](infrastructure.md) で定める。
+
 ## 9. 技術選定
 
 | 項目 | 採用 | 選んだ理由 |
@@ -120,6 +129,9 @@ flowchart TD
 | 文字コード | UTF-8 | 日本語をそのまま保存し、表示できる |
 | 開発時の起動 | Spring Boot と Vite | API は 8080、画面は 5173。画面からの `/api` は API へ転送する |
 | コードのチェック（Lint） | Oxlint（画面）、Checkstyle（API） | 標準から外れた書き方やバグになりやすい書き方を、動かす前に見つける。理由は [tech-stack.md](tech-stack.md) の「Lint」 |
+| 実行環境（クラウド） | AWS（EC2、RDS for PostgreSQL） | 講座の指定。データベースを手元と同じ PostgreSQL 17 にできる |
+| インフラの構築 | Terraform | 同じ構成を、コードから何度でも作り直せて、消し忘れを防げる。設定を Git に残せる |
+| AWS での配信 | Nginx | 画面のファイルを配り、`/api` を同じ入口から API へ渡す。API の CORS の設定を変えずに済む。理由は [infrastructure.md](infrastructure.md) の「3. 設計方針」 |
 
 バージョンは [tech-stack.md](tech-stack.md) に書く。
 
@@ -131,3 +143,5 @@ flowchart TD
 - ボードを複数作ること
 - 利用者登録、ログイン、他の人との共有
 - 日付の通知、繰り返し、チェックリスト、添付ファイル
+- AWS での HTTPS（証明書）と独自ドメイン
+- AWS での冗長化（Multi-AZ、ロードバランサー）と、データベースの自動バックアップ
