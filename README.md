@@ -12,6 +12,7 @@ Trello のように、タスクをカードにして「やること」「進行�
 - [はじめかた](#はじめかた)
 - [テスト・Lint・型チェック・ビルド](#テストlint型チェックビルド)
 - [API](#api)
+- [AWS で動かす](#aws-で動かす)
 - [フォルダ構成](#フォルダ構成)
 - [ドキュメント](#ドキュメント)
 - [困ったとき](#困ったとき)
@@ -224,6 +225,19 @@ curl -X POST http://localhost:8080/api/tasks -H "Content-Type: application/json"
 
 JSON の形は [docs/functional-requirements.md](docs/functional-requirements.md) の「2. API」に書いています。
 
+## AWS で動かす
+
+学習のため、AWS の EC2 と RDS でも動かせるようにしています。AWS のリソースは Terraform（`infra/`）で作ります。構成図・設計方針・アクセス制限・作り方と消し方は [docs/infrastructure.md](docs/infrastructure.md) にあります。
+
+| 項目 | 内容 |
+| --- | --- |
+| 構成 | EC2 1台（Nginx が画面のファイルを配り、`/api` を Spring Boot へ渡す）と、RDS for PostgreSQL 1台 |
+| 入れる人 | 自宅の IP アドレスからだけ（80 番と 22 番）。RDS はインターネットから見えず、EC2 からだけつながる |
+| 作る・消す | `infra` で `terraform plan` → `terraform apply`。使い終わったら `terraform destroy` |
+| 料金 | 動かしている時間だけかかる。使うときだけ作り、使い終わったら消す |
+
+自宅の IP アドレスを書く `infra/terraform.tfvars` と、作ったものの記録（`terraform.tfstate`。RDS のパスワードも入る）は、Git に入れません。
+
 ## フォルダ構成
 
 ```
@@ -232,7 +246,11 @@ TaskManagement/
 ├── .github/workflows/ci.yml … 自動チェック（CI）の設定
 ├── .github/dependabot.yml … 依存パッケージの更新のお知らせ（Dependabot）の設定
 ├── docker-compose.yml      … PostgreSQL の起動設定
-├── docs/                   … 設計書（要件、機能、画面、テーブル、技術）
+├── docs/                   … 設計書（要件、機能、画面、テーブル、技術、インフラ）
+├── infra/                  … AWS の構成（Terraform）
+│   ├── *.tf                … ネットワーク・EC2・RDS・出力する値など
+│   ├── user_data.sh        … EC2 の起動時に、Java・Nginx などを入れる
+│   └── terraform.tfvars.example … 自宅の IP アドレスを書くファイルのひな形
 ├── scripts/
 │   ├── start-servers.ps1   … DB・API・画面をまとめて起動する
 │   └── e2e.ps1             … E2E 用のデータベースで、画面の E2E テストを動かす
@@ -294,11 +312,12 @@ TaskManagement/
 
 | ファイル | 内容 |
 | --- | --- |
-| [docs/requirements.md](docs/requirements.md) | 要件定義。目的、利用者、データの流れ、非機能要件、技術選定、対象外 |
+| [docs/requirements.md](docs/requirements.md) | 要件定義。目的、利用者、データの流れ、非機能要件（実行環境を含む）、技術選定、対象外 |
 | [docs/functional-requirements.md](docs/functional-requirements.md) | 機能要件の一覧（F-01〜F-27）、API の仕様と JSON の形、削除の決まり（削除 API の設計を含む）、非表示の決まり、タスク詳細の決まり |
 | [docs/screen-design.md](docs/screen-design.md) | 画面の構成と流れ、寸法と色、入力チェック、ドラッグの手順 |
 | [docs/database-design.md](docs/database-design.md) | ER 図、テーブル定義、初期データ、接続先 |
 | [docs/tech-stack.md](docs/tech-stack.md) | 使う技術と、各技術のバージョン |
+| [docs/infrastructure.md](docs/infrastructure.md) | AWS の構成図、部品の役割、設計方針、アクセス制限、作り方と消し方、デプロイの流れ、費用と注意 |
 
 ## 困ったとき
 
