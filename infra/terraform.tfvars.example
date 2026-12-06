@@ -1,0 +1,12 @@
+# このファイルをコピーして terraform.tfvars という名前にし、値を書き換える。
+# terraform.tfvars は Git に入れない（自宅の IP アドレスが入るため）。
+
+# 自宅のグローバル IP アドレス。最後に /32 を付ける
+my_ip_cidr = "203.0.113.10/32"
+
+# 下の値は、変えるときだけ書く（書かなければ variables.tf の default が使われる）
+# instance_type    = "t3.small"
+# root_volume_size = 20
+# public_key_path  = "~/.ssh/taskboard-ec2.pub"
+# db_instance_class = "db.t4g.micro"
+# db_storage_type   = "gp2"

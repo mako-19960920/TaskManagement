@@ -19,6 +19,12 @@
 | 開発環境 | コードのチェック（API） | Checkstyle | 14.4.0 |
 | 開発環境 | コードの整形（画面） | Prettier | 3.10.1 |
 | 開発環境 | コードの整形（API） | Spotless（Eclipse の整形） | 8.11.0 |
+| インフラ | クラウド | AWS（EC2、RDS for PostgreSQL） | — |
+| インフラ | 構築ツール | Terraform | 1.17.1 |
+| インフラ | EC2 の OS | Amazon Linux 2023 | — |
+| インフラ | EC2 で API を動かす Java | Amazon Corretto | 25（25.0.5.1） |
+| インフラ | EC2 の Web サーバー | Nginx | 1.30.7 |
+| インフラ | データベース（AWS） | RDS for PostgreSQL | 17（17.9） |
 
 - Gradle は `gradlew.bat`（Gradle Wrapper）が 8.14.3 をダウンロードして使うので、どの PC でも同じ版になる
 - Node.js、npm、Docker、Git は PC に入れたものを使う。表の版は、動作を確かめた PC のもの
@@ -171,6 +177,26 @@ record の項目に付けた印（`@NotBlank` など）は、Eclipse の整形�
 
 `postgres:17` は 17 系の最新を指すので、イメージを取り直すと小さい数字（17.11 の 11）は上がることがある。
 
+### インフラ（`infra/`）
+
+構成と設計方針は [infrastructure.md](infrastructure.md) にある。「実際」は、2026-12-02 に AWS で作って確かめた版である。
+
+| 技術 | 指定 | 実際 | 決めている場所 |
+| --- | --- | --- | --- |
+| Terraform | 1.17 以上 | 1.17.1 | `infra/versions.tf`（`required_version`） |
+| AWS provider（`hashicorp/aws`） | `~> 6.0` | 6.74.0 | `infra/versions.tf`、`infra/.terraform.lock.hcl` |
+| random provider（`hashicorp/random`） | `~> 3.0` | 3.9.1 | 同上 |
+| EC2 の OS | Amazon Linux 2023 の最新 | — | `infra/ec2.tf`（`data "aws_ami"`） |
+| Java（EC2） | Amazon Corretto 25 | 25.0.5.1 | `infra/user_data.sh` |
+| Node.js（EC2） | 22 | 22.23.5 | `infra/user_data.sh` |
+| npm（EC2） | Node.js 22 に付くもの | 10.9.9 | `infra/user_data.sh` |
+| Nginx（EC2） | Amazon Linux 2023 のもの | 1.30.7 | `infra/user_data.sh` |
+| PostgreSQL（RDS） | 17 | 17.9 | `infra/variables.tf`（`db_engine_version`） |
+
+- `.terraform.lock.hcl` は、`terraform init` で入った provider の版を固定する。Git に入れるので、どの PC でも同じ版になる
+- アプリは PC の Java 21 でビルドし、EC2 の Java 25 で動かす。EC2 の Node.js 22 は講師の環境に合わせて入れているが、画面は PC でビルドするので、今は使っていない
+- EC2 のソフトと RDS の小さい版の数字は、作り直したときに上がることがある
+
 ### 開発に使うツール
 
 アプリには含まれないが、動かすのに必要なもの。確認した PC での版を書く。
@@ -181,6 +207,8 @@ record の項目に付けた印（`@NotBlank` など）は、Eclipse の整形�
 | npm | 11.19.0 | フロントエンドのパッケージの導入 |
 | Docker | 29.9.2 | PostgreSQL の起動 |
 | Git | 2.56.0 | バージョン管理 |
+| Terraform | 1.17.1 | AWS のリソースを作る・消す |
+| AWS CLI | 2.41.2 | AWS の認証（`aws configure`）と、作ったものの確認 |
 
 バージョンを上げたときは、この表も一緒に直す。
 
