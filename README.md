@@ -245,6 +245,7 @@ TaskManagement/
 ├── README.md               … このファイル
 ├── .github/workflows/ci.yml … 自動チェック（CI）の設定
 ├── .github/dependabot.yml … 依存パッケージの更新のお知らせ（Dependabot）の設定
+├── .claude/skills/quality-check/SKILL.md … Claude Code の品質チェックスキル（フロントエンド・バックエンド・Terraform）
 ├── docker-compose.yml      … PostgreSQL の起動設定
 ├── docs/                   … 設計書（要件、機能、画面、テーブル、技術、インフラ）
 ├── infra/                  … AWS の構成（Terraform）
@@ -341,6 +342,7 @@ TaskManagement/
 
 - 作業ごとに GitHub でイシューを作り、`<イシュー番号>-<内容>` のブランチで作業する（`main` へ直接コミットしない）
 - プルリクエストの本文に `Closes #イシュー番号` を書いて、マージする
+- コミットの前に、Claude Code の品質チェックスキル（`.claude/skills/quality-check/SKILL.md`）で確かめる。「品質チェックして」と頼むと、変わったところに合わせて、フロントエンド（整形・Lint・型・テスト・ビルド）、バックエンド（`gradlew.bat check`）、Terraform（整形・`validate`、セキュリティグループ・セキュリティ設定・ドキュメントとの整合性のレビュー）を確かめ、結果を表で報告する。「全体」と頼むと E2E テストも動かす。AWS には接続せず、見つけた問題は直さずに報告する
 - `main` には保護のルールがある。プルリクエストを通さないとマージできず、CI（GitHub Actions）の2つのチェック（`backend（テスト・Checkstyle）` と `frontend（Lint・型・テスト・ビルド）`）が ✅ になるまでマージできない。管理者も同じ
 - 依存パッケージのバージョンを上げたときは、[docs/tech-stack.md](docs/tech-stack.md) の表も直す
 - 依存パッケージに新しい版が出ると、Dependabot（`.github/dependabot.yml`）が毎週月曜の朝に更新の PR を作る。CI が ✅ になるのを確かめ、同じブランチで [docs/tech-stack.md](docs/tech-stack.md) の表も直してからマージする
